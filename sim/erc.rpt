@@ -1,0 +1,18 @@
+ERC report (2026-12-15T23:31:06, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(63.50 mm, 96.52 mm): Global Label 'PWM'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(127.00 mm, 96.52 mm): Global Label 'EN'
+
+ ** ERC messages: 2  Errors 0  Warnings 2
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

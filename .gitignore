@@ -1,0 +1,17 @@
+# Python
+sim/.venv/
+__pycache__/
+*.pyc
+
+# Large raw simulation waveforms (regenerate with ./run_all.sh).
+# The small summaries sim/results/results.json and kicad_check.json are kept.
+sim/results/*.npz
+sim/run.log
+
+# KiCad: lock files, backups, autosaves, per-user local settings, caches
+*.lck
+~*.lck
+*-backups/
+_autosave-*
+*.kicad_prl
+fp-info-cache

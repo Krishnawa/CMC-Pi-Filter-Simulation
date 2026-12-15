@@ -1,0 +1,119 @@
+* =====================================================================
+*  input_filter.lib  -  SPICE models for the 32 V buck input filter
+*  Used by input_filter.kicad_sch (Sim.Device = SUBCKT on every part)
+*  All parasitic values are typical datasheet-level estimates.
+* =====================================================================
+
+* ---------------------------------------------------------------------
+* FL1 : Common-mode choke, 2 x 1 mH, >= 1 A, 50 V+
+*   pins: 1 = line A in, 2 = line A out, 3 = line B in, 4 = line B out
+*   L      = 1 mH per winding (at 10-100 kHz)
+*   k      = 0.996  -> leakage 4 uH per winding, 8 uH differential
+*   DCR    = 0.10 ohm per winding
+*   Cw     = 8 pF winding capacitance  -> SRF ~ 1.8 MHz
+*   Rcore  = 8 k  ferrite loss          -> |Z|cm peak ~ 8 k
+*   Rcw    = 20 ohm loss in series with Cw (winding capacitance is lossy;
+*            keeps the model physical above SRF and damps GHz ringing with
+*            the capacitor ESLs; changes |Z| by < 0.3 % below 100 MHz)
+* ---------------------------------------------------------------------
+.subckt CMC_1MH_1A 1 2 3 4
+LA  1  aa 1m
+RA  aa 2  0.10
+LB  3  bb 1m
+RB  bb 4  0.10
+K1  LA LB 0.996
+CWA 1  wa 8p
+RWA wa 2  20
+CWB 3  wb 8p
+RWB wb 4  20
+RCA 1  2  8k
+RCB 3  4  8k
+.ends CMC_1MH_1A
+
+* ---------------------------------------------------------------------
+* C1 : 22 uF / 50 V X7R 1210 MLCC (nominal capacitance)
+* ---------------------------------------------------------------------
+.subckt C_22U_50V 1 2
+C   1 a 22u
+R   a b 5m
+L   b 2 1n
+.ends C_22U_50V
+
+* ---------------------------------------------------------------------
+* C2 : 10 uF / 50 V X7R 1210 MLCC (nominal capacitance)
+* ---------------------------------------------------------------------
+.subckt C_10U_50V 1 2
+C   1 a 10u
+R   a b 5m
+L   b 2 0.7n
+.ends C_10U_50V
+
+* ---- DC-bias derated versions (what a 50 V X7R actually gives at 32 V)
+.subckt C_22U_50V_DERATED 1 2
+C   1 a 9u
+R   a b 5m
+L   b 2 1n
+.ends C_22U_50V_DERATED
+.subckt C_10U_50V_DERATED 1 2
+C   1 a 4u
+R   a b 5m
+L   b 2 0.7n
+.ends C_10U_50V_DERATED
+
+* ---------------------------------------------------------------------
+* L1 : 1 uH shielded power inductor, Isat >= 3 A, DCR 25 mohm, SRF ~70 MHz
+*   Cp 5 pF with 20 ohm loss (lossy winding capacitance), RP 5k core/AC loss
+*   (the 20 ohm changes |Z| by < 0.1 % below 30 MHz; it only lowers the
+*    SRF peak from ~5 k to ~3.3 k and damps GHz ringing with the cap ESLs)
+* ---------------------------------------------------------------------
+.subckt L_1U_3A 1 2
+L   1 a 1u
+R   a 2 25m
+CP  1 c 5p
+RCP c 2 20
+RP  1 2 5k
+.ends L_1U_3A
+
+* ---------------------------------------------------------------------
+* Optional damping leg (Middlebrook R-C damping), e.g.
+*   47 uF / 50 V aluminium electrolytic with ~0.3 ohm ESR
+*   (or 47 uF polymer + discrete 0.3 ohm resistor in series)
+* ---------------------------------------------------------------------
+.subckt CDAMP_47U 1 2
+C   1 a 47u
+R   a b 0.3
+L   b 2 5n
+.ends CDAMP_47U
+
+* ---------------------------------------------------------------------
+* Supply cable, ONE conductor (used twice: + wire LCAB1 and return LCAB2)
+*   1 m of 0.82 mm^2 (18 AWG) copper: R = 0.0172 ohm.mm2/m / 0.82 mm2 = 21 mohm
+*   Partial inductance ~0.5 uH  -> ~1 uH loop for a loosely run 2-wire lead
+*   (two-wire line: L = 0.4 uH/m * ln(d/r); d = 4..10 mm, r = 0.5 mm -> 0.8..1.2 uH/m)
+* ---------------------------------------------------------------------
+.subckt CABLE_1M_COND 1 2
+L   1 a 0.5u
+R   a 2 21m
+.ends CABLE_1M_COND
+
+* =====================================================================
+* IDEAL (parasitic-free) versions - used ONLY by sim/run_sims.py to show
+* what the parasitics above change.  Not referenced by the schematic.
+* The supply cable is NOT idealised: it is the environment, not a part.
+* The CMC keeps k = 0.996: its leakage inductance is part of how the
+* filter works (it is the differential-mode inductor), not a defect.
+* =====================================================================
+.subckt CMC_1MH_1A_IDEAL 1 2 3 4
+LA  1 2 1m
+LB  3 4 1m
+K1  LA LB 0.996
+.ends CMC_1MH_1A_IDEAL
+.subckt C_22U_50V_IDEAL 1 2
+C   1 2 22u
+.ends C_22U_50V_IDEAL
+.subckt C_10U_50V_IDEAL 1 2
+C   1 2 10u
+.ends C_10U_50V_IDEAL
+.subckt L_1U_3A_IDEAL 1 2
+L   1 2 1u
+.ends L_1U_3A_IDEAL

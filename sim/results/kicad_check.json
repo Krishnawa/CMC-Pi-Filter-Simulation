@@ -1,0 +1,80 @@
+{
+  "workbook": "input_filter.wbk",
+  "workbook_problems": [],
+  "schematic_sim_command": ".tran 2n 3m 0 20n",
+  "last_sch_text_sim_command_matches": true,
+  "ngspice_settings": "set ngbehavior=ltpsa",
+  "tabs": [
+    {
+      "tab": 1,
+      "command": ".tran 2n 3m 0 20n",
+      "run_seconds": 3.6,
+      "ran": true,
+      "points": 510385,
+      "traces": [
+        {
+          "signal": "V(VBUCK)-V(GNDF)",
+          "vector": "user0",
+          "kept_after_run": true,
+          "has_data": true,
+          "max_abs_diff_vs_scripts": 0.0,
+          "max_abs_diff_ripple_averaged": 0.0,
+          "peak_kicad": 47.424,
+          "peak_scripts": 47.424
+        },
+        {
+          "signal": "V(VFIN)-V(GNDF)",
+          "vector": "user1",
+          "kept_after_run": true,
+          "has_data": true,
+          "max_abs_diff_vs_scripts": 0.0,
+          "max_abs_diff_ripple_averaged": 0.0,
+          "peak_kicad": 47.053,
+          "peak_scripts": 47.053
+        },
+        {
+          "signal": "I(V1)*(-1)",
+          "vector": "user2",
+          "kept_after_run": true,
+          "has_data": true,
+          "max_abs_diff_vs_scripts": 0.0,
+          "max_abs_diff_ripple_averaged": 0.0,
+          "peak_kicad": 43.642,
+          "peak_scripts": 43.642
+        }
+      ]
+    },
+    {
+      "tab": 2,
+      "command": ".ac dec 200 100 200Meg",
+      "run_seconds": 0.0,
+      "ran": true,
+      "points": 1261,
+      "traces": [
+        {
+          "signal": "I(V1) (gain)",
+          "vector": "user3",
+          "kept_after_run": true,
+          "has_data": true,
+          "max_diff_dB_vs_scripts": 0.0
+        }
+      ]
+    },
+    {
+      "tab": 3,
+      "command": ".ac dec 200 100 200Meg",
+      "run_seconds": 0.0,
+      "ran": true,
+      "points": 1261,
+      "traces": [
+        {
+          "signal": "V(VBUCK)-V(GNDF) (gain)",
+          "vector": "user0",
+          "kept_after_run": true,
+          "has_data": true,
+          "max_diff_dB_vs_scripts": 0.0
+        }
+      ]
+    }
+  ]
+}

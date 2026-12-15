@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "filename": "input_filter.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "ngspice": {
+      "fix_include_paths": true,
+      "fix_passive_vals": false,
+      "meta": {
+        "version": 0
+      },
+      "model_mode": 4,
+      "workbook_filename": "input_filter.wbk"
+    }
+  },
+  "sheets": [
+    [
+      "6f1c3c1e-6a9d-4d61-9a63-2f0d2b5c1a01",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}
