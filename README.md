@@ -247,6 +247,24 @@ capacitance between its turns (**Cp**), so at high frequency it behaves like a c
 "parasitics" decide how the filter really performs, so every part has them in its SPICE model
 (`models/input_filter.lib`). They are also printed next to each symbol on the schematic.
 
+**The parasitics live inside each part, not as extra parts on the schematic.** C1, C2, L1, FL1 and
+CD1 are each a single symbol. Each one points to its own SPICE model in `models/input_filter.lib`, and
+that model already holds its ESR, ESL, DCR and so on. For example, C1's model is:
+
+```
+.subckt C_22U_50V 1 2
+C   1 a 22u      ; the capacitance
+R   a b 5m       ; ESR
+L   b 2 1n       ; ESL
+.ends C_22U_50V
+```
+
+So the simulation takes the parasitics straight from the part. To see or change them in KiCad,
+double-click the part, then *Simulation Model…* (the model text is shown there), or edit the `.subckt` in
+`models/input_filter.lib` and press Run again. The small text next to each symbol (e.g. "ESR 5mΩ  ESL 1nH") only repeats the values
+so you can read them on the schematic. The parts in the CISPR 25 test-setup box (AN inductors,
+capacitors and 50 Ω resistors) are real lab equipment, not parasitics.
+
 | Part | Parasitic | Value | Source / how it was derived |
 |---|---|---|---|
 | **FL1** CMC 2 × 1 mH, 1 A | DCR per line | 0.10 Ω | Typical for 1 mH / 1 A chokes (datasheets give 0.05–0.2 Ω) |
