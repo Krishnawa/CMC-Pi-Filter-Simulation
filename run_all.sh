@@ -32,10 +32,9 @@ $K sch erc -o sim/erc.rpt input_filter.kicad_sch || true
 for section in ac parts ring cm tran_base tran_damped tran_derated; do
   ngspice_job sim/run_sims.py "$section"
 done
-# 4. run the three saved KiCad simulator tabs the way KiCad 10 does and compare
-for tab in 1 2 3; do
-  ngspice_job sim/kicad_sim_check.py "$tab"
-done
+# 4. run the four saved KiCad simulator tabs (TRAN, AC, AC, FFT of the TRAN) the way
+#    KiCad 10 does and compare with the scripts.  One job: the FFT tab needs tab 1's result.
+ngspice_job sim/kicad_sim_check.py
 
 # 5. plots (private venv with matplotlib, created on first run)
 if [ ! -x sim/.venv/bin/python ]; then

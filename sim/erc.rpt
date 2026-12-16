@@ -1,15 +1,18 @@
-ERC report (2026-12-15T23:31:06, Encoding UTF8)
+ERC report (2026-12-16T07:50:37, Encoding UTF8)
 Report includes: Errors, Warnings
 
 ***** Sheet /
 [isolated_pin_label]: Label connected to only one pin
     ; warning
-    @(63.50 mm, 96.52 mm): Global Label 'PWM'
+    @(63.50 mm, 121.92 mm): Global Label 'PWM'
 [isolated_pin_label]: Label connected to only one pin
     ; warning
-    @(127.00 mm, 96.52 mm): Global Label 'EN'
+    @(127.00 mm, 121.92 mm): Global Label 'EN'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(228.60 mm, 157.48 mm): Global Label 'ISUP'
 
- ** ERC messages: 2  Errors 0  Warnings 2
+ ** ERC messages: 3  Errors 0  Warnings 3
 
  ** Ignored checks:
     - Global label only appears once in the schematic

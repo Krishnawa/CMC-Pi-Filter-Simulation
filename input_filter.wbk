@@ -3,9 +3,7 @@
   "last_sch_text_sim_command": ".tran 2n 3m 0 20n",
   "user_defined_signals": [
     "V(VBUCK)-V(GNDF)",
-    "V(VFIN)-V(GNDF)",
-    "I(V1)*(-1)",
-    "I(V1)"
+    "V(VFIN)-V(GNDF)"
   ],
   "tabs": [
     {
@@ -36,8 +34,8 @@
           "color": "rgb(244, 114, 48)"
         },
         {
-          "signal": "I(V1)*(-1)",
-          "trace_type": 258,
+          "signal": "V(ISUP)",
+          "trace_type": 257,
           "color": "rgb(0, 184, 148)"
         }
       ]
@@ -60,8 +58,8 @@
       },
       "traces": [
         {
-          "signal": "I(V1) (gain)",
-          "trace_type": 1034,
+          "signal": "V(ISUP) (gain)",
+          "trace_type": 1033,
           "color": "rgb(37, 125, 224)"
         }
       ]
@@ -86,6 +84,35 @@
         {
           "signal": "V(VBUCK)-V(GNDF) (gain)",
           "trace_type": 1033,
+          "color": "rgb(244, 114, 48)"
+        }
+      ]
+    },
+    {
+      "analysis": "FFT",
+      "commands": [
+        "set fftsrc = $curplot\nsetplot new\nlet time = 2.8e-3 + 1e-9 * vector(200000)\nsettype time time\nsetscale time\nlet w = 1 - cos(2 * pi * (time - 2.8e-3) / 200e-6)\nlet p0 = interpolate({$fftsrc}.lisnp) * 0.70711e6\nlet n0 = interpolate({$fftsrc}.lisnn) * 0.70711e6\nlet lisnp = (p0 - mean(p0)) * w\nlet lisnn = (n0 - mean(n0)) * w\nset specwindow=none\nfft V(LISNP) V(LISNN)",
+        ".kicad adjustpaths",
+        ".save all"
+      ],
+      "dottedSecondary": true,
+      "showGrid": true,
+      "measurements": [],
+      "margins": {
+        "bottom": 45,
+        "left": 70,
+        "right": 70,
+        "top": 30
+      },
+      "traces": [
+        {
+          "signal": "V(LISNP)",
+          "trace_type": 513,
+          "color": "rgb(37, 125, 224)"
+        },
+        {
+          "signal": "V(LISNN)",
+          "trace_type": 513,
           "color": "rgb(244, 114, 48)"
         }
       ]

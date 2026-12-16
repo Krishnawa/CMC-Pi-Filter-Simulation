@@ -56,15 +56,18 @@ class NgSpice:
     def cmd(self, s):
         return self.lib.ngSpice_Command(s.encode())
 
-    def load(self, netlist_text):
+    def load(self, netlist_text, keep_plots=False):
+        """keep_plots=True is what KiCad does when a tab is run: earlier plots stay
+        (an FFT tab works on the TRAN tab's plot)."""
         lines = [l for l in netlist_text.splitlines()]
         if not lines[-1].strip().lower().startswith(".end"):
             lines.append(".end")
         arr = (C.c_char_p * (len(lines) + 1))()
         arr[:-1] = [l.encode() for l in lines]
         arr[-1] = None
-        self.cmd("destroy all")
-        self.cmd("reset")
+        if not keep_plots:
+            self.cmd("destroy all")
+            self.cmd("reset")
         # same sequence as KiCad's NGSPICE::Init/Attach/LoadNetlist
         self.cmd("set ngbehavior=%s" % self.behavior if self.behavior else "unset ngbehavior")
         self.cmd("set noaskquit")
@@ -98,6 +101,10 @@ class NgSpice:
                 a = np.ctypeslib.as_array(info.vcompdata, (ln * 2,)).copy()
                 out[n.lower()] = a[0::2] + 1j * a[1::2]
         return out
+
+    def cur_plot(self):
+        """Name of ngspice's current plot (KiCad's CurrentPlotName())."""
+        return self.lib.ngSpice_CurPlot().decode()
 
     def vec(self, name):
         """Fetch one vector by name exactly as KiCad does (ngGet_Vec_Info(name),

@@ -34,10 +34,14 @@ summary = json.load(open(RJ)) if SEL and os.path.exists(RJ) else {}
 DAMP = "XCD1 VBUCK GNDF CDAMP_47U"             # optional CD1 (excluded in schematic)
 
 
-IDEAL_MODELS = ("CMC_1MH_1A", "C_22U_50V", "C_10U_50V", "L_1U_3A")   # the cable stays real
+IDEAL_MODELS = ("CMC_1MH_1A", "C_22U_50V", "C_10U_50V", "L_1U_3A")   # test setup stays real
+# The supply side is the CISPR 25 conducted-emission bench: supply -> artificial network
+# (5 uH / 50 ohm, one per line) -> 200 mm harness -> 0 V ammeter VDUT1 -> board.
+# I(VDUT1) = current drawn by the board, V(LISNP)/V(LISNN) = the two AN measuring ports.
 
 
-def variant(analysis, extra=(), derated=False, no_cmc=False, en=None, ideal=False, v1=None, swap=None):
+def variant(analysis, extra=(), derated=False, no_cmc=False, en=None, ideal=False, v1=None, swap=None,
+            no_filter=False):
     s = re.sub(r"^\.(tran|ac|op|dc|noise)\b.*$", analysis, BASE, flags=re.M)
     if derated:
         s = s.replace("C_22U_50V\n", "C_22U_50V_DERATED\n").replace("C_10U_50V\n", "C_10U_50V_DERATED\n")
@@ -45,6 +49,10 @@ def variant(analysis, extra=(), derated=False, no_cmc=False, en=None, ideal=Fals
         s = re.sub(r"\b(%s)$" % "|".join(IDEAL_MODELS), r"\1_IDEAL", s, flags=re.M)
     for old, new in (swap or {}).items():
         s = re.sub(r"\b%s$" % old, new, s, flags=re.M)
+    if no_filter:  # no CMC, no pi filter: the buck pulses go straight into the harness
+        no_cmc = True
+        s = re.sub(r"^XL1 (\S+) (\S+) \S+$", r"RL1 \1 \2 1u", s, flags=re.M)
+        s = re.sub(r"^XC[12] .*$", "", s, flags=re.M)
     if no_cmc:  # pi filter alone: choke replaced by two short links
         s = re.sub(r"^XFL1 (\S+) (\S+) (\S+) (\S+) \S+$", r"RFL1A \1 \2 1u\nRFL1B \3 \4 1u", s, flags=re.M)
     if en:
@@ -67,6 +75,7 @@ ac_cases = {
     "base": dict(),
     "ideal": dict(ideal=True),
     "pi_only": dict(no_cmc=True),
+    "no_filter": dict(no_filter=True),
     "damped": dict(extra=[DAMP]),
     "derated": dict(derated=True),
     "derated_damped": dict(derated=True, extra=[DAMP]),
@@ -77,8 +86,9 @@ if want("ac"):
         v = run(variant(AC, **kw))
         f = v["frequency"].real
         zout = v["vbuck"] - v["gndf"]                 # V per 1 A injected = output impedance
-        isup = v["v1#branch"]                          # supply current per 1 A of buck current
-        np.savez(os.path.join(RES, f"ac_{name}.npz"), f=f, zout=zout, isup=isup)
+        isup = v["vdut1#branch"]                       # board input current per 1 A of buck current
+        np.savez(os.path.join(RES, f"ac_{name}.npz"), f=f, zout=zout, isup=isup,
+                 lisnp=v["lisnp"], lisnn=v["lisnn"])  # AN port voltages per 1 A of buck current
         att = 20 * np.log10(np.abs(isup))
         pk = np.argmax(att)
         band = f < 1e6                                 # filter resonances (above ~1 MHz it is only cap ESL)
@@ -129,7 +139,8 @@ for name, kw in tran_cases.items():
         raise RuntimeError(f"{name}: simulation stopped early at {t[-1]*1e3:.3f} ms:\n" + "".join(ng.log[-5:]))
     vb = (v["vbuck"] - v["gndf"]).real
     vf = (v["vfin"] - v["gndf"]).real
-    isup = -v["v1#branch"].real
+    isup = v["vdut1#branch"].real                     # current drawn by the board
+    lp, ln = v["lisnp"].real, v["lisnn"].real
     # decimate for storage: keep a uniform 20 ns grid
     tg = np.arange(0, t[-1], 20e-9)
     np.savez(os.path.join(RES, f"tran_{name}.npz"), t=tg, vbuck=np.interp(tg, t, vb),
@@ -163,7 +174,8 @@ for name, kw in tran_cases.items():
     for h in (1, 2, 3, 5):
         k = np.argmin(abs(fr - h * FSW))
         harm[f"{h * FSW / 1e6:.2f} MHz"] = float(spec[k - 3:k + 4].max())
-    np.savez(os.path.join(RES, f"tran_{name}_ss.npz"), t=tgs, vbuck=vbs, vfin=vfs, isup=ib)
+    np.savez(os.path.join(RES, f"tran_{name}_ss.npz"), t=tgs, vbuck=vbs, vfin=vfs, isup=ib,
+             lisnp=np.interp(tgs, t, lp), lisnn=np.interp(tgs, t, ln))
 
     # 20 MHz bandwidth (what a scope with BW limit shows): 1st-order low-pass
     def bwlim(x, fc=20e6, dt=1e-9):
@@ -260,27 +272,34 @@ if want("ring"):
 # ------------------------------------------------------------------ common-mode check
 # The switch node (32 V, 1.46 MHz, 5 ns edges) couples to chassis/earth through
 # ~30 pF of stray capacitance (heatsink, enclosure, transformer-less load).
-# That current returns through the supply cable; a standard LISN presents
-# 50 ohm per line to earth (25 ohm for common mode).  Compare with/without choke.
+# That current returns through the supply lines into the two CISPR 25 artificial
+# networks (5 uH, 0.1 uF -> 50 ohm port, per line).  Compare with/without choke.
 CM = f""".title CM check
 .include "{LIB}"
 VSW SW 0 DC 0 AC 1
 CPAR SW RAIL 30p
 * both filter rails are one node for common mode (C1/C2 tie them at HF)
 XFL1 LA RAIL LB RAIL CMC_1MH_1A
-RLA LA 0 50
-RLB LB 0 50
+LANA LA 0 5u
+CMAA LA PA 0.1u
+RRXA PA 0 50
+LANB LB 0 5u
+CMAB LB PB 0.1u
+RRXB PB 0 50
 .ac dec 200 10k 200Meg
 .end"""
-CM_Y = CM.replace("RLA LA 0 50", "CY1 RAIL 0 4.7n\nRLA LA 0 50")   # + Y-caps (2 x 4.7 nF, rails to chassis)
+CM_Y = CM.replace("LANA LA 0 5u", "CY1 RAIL 0 4.7n\nLANA LA 0 5u")   # + Y-caps (2 x 4.7 nF, rails to chassis)
 CM_NO = CM.replace("XFL1 LA RAIL LB RAIL CMC_1MH_1A", "RSA LA RAIL 1u\nRSB LB RAIL 1u")
 if want("cm"):
     out = {}
-    for name, nl in (("with_cmc", CM), ("no_cmc", CM_NO), ("with_cmc_ycap", CM_Y)):
+    # 30 pF = metal heatsink/enclosure case; 1 pF = per-pF sensitivity (scale: +20 log(C / 1 pF))
+    one = lambda n: n.replace("CPAR SW RAIL 30p", "CPAR SW RAIL 1p")
+    for name, nl in (("with_cmc", CM), ("no_cmc", CM_NO), ("with_cmc_ycap", CM_Y),
+                     ("with_cmc_1p", one(CM)), ("with_cmc_ycap_1p", one(CM_Y))):
         v = run(nl)
-        out[name] = v["la"]
+        out[name] = v["pa"]
     f = v["frequency"].real
-    # insertion loss = LISN voltage without choke / with choke (1 V AC drive)
+    # insertion loss = AN port voltage without choke / with choke (1 V AC drive)
     np.savez(os.path.join(RES, "cm.npz"), f=f, **out)
     cmh = {}
     for h in (1, 3, 10, 20):

@@ -2,181 +2,197 @@
   "ac": {
     "base": {
       "attenuation_dB_at_harmonics": {
-        "1.46 MHz": -144.8,
-        "2.92 MHz": -146.3,
-        "4.38 MHz": -144.2,
-        "7.30 MHz": -143.5,
-        "14.60 MHz": -145.2,
-        "29.20 MHz": -159.4,
-        "73.00 MHz": -132.7
+        "1.46 MHz": -149.1,
+        "2.92 MHz": -148.4,
+        "4.38 MHz": -145.2,
+        "7.30 MHz": -143.6,
+        "14.60 MHz": -144.9,
+        "29.20 MHz": -159.5,
+        "73.00 MHz": -140.4
       },
-      "max_gain_dB": 7.1,
-      "max_gain_freq_kHz": 8.82,
-      "zout_peak_ohm": 1.919,
-      "zout_peak_freq_kHz": 61.02,
+      "max_gain_dB": 11.21,
+      "max_gain_freq_kHz": 6.39,
+      "zout_peak_ohm": 2.888,
+      "zout_peak_freq_kHz": 6.54,
       "buck_input_impedance_ohm": 186.2
     },
     "ideal": {
       "attenuation_dB_at_harmonics": {
-        "1.46 MHz": -143.0,
-        "2.92 MHz": -167.0,
-        "4.38 MHz": -181.0,
+        "1.46 MHz": -147.3,
+        "2.92 MHz": -169.2,
+        "4.38 MHz": -182.0,
         "7.30 MHz": -199.1,
-        "14.60 MHz": -223.1,
-        "29.20 MHz": -247.1,
-        "73.00 MHz": -278.6
+        "14.60 MHz": -222.7,
+        "29.20 MHz": -246.5,
+        "73.00 MHz": -278.1
       },
-      "max_gain_dB": 31.94,
-      "max_gain_freq_kHz": 61.02,
-      "zout_peak_ohm": 289.707,
-      "zout_peak_freq_kHz": 61.02,
+      "max_gain_dB": 39.17,
+      "max_gain_freq_kHz": 6.54,
+      "zout_peak_ohm": 69.973,
+      "zout_peak_freq_kHz": 6.54,
       "buck_input_impedance_ohm": 186.2
     },
     "pi_only": {
       "attenuation_dB_at_harmonics": {
-        "1.46 MHz": -125.7,
-        "2.92 MHz": -127.1,
-        "4.38 MHz": -124.9,
-        "7.30 MHz": -123.8,
-        "14.60 MHz": -123.6,
-        "29.20 MHz": -124.8,
-        "73.00 MHz": -140.0
+        "1.46 MHz": -143.5,
+        "2.92 MHz": -141.1,
+        "4.38 MHz": -136.0,
+        "7.30 MHz": -130.9,
+        "14.60 MHz": -125.2,
+        "29.20 MHz": -121.7,
+        "73.00 MHz": -133.5
       },
-      "max_gain_dB": 13.61,
-      "max_gain_freq_kHz": 26.33,
-      "zout_peak_ohm": 1.376,
-      "zout_peak_freq_kHz": 64.63,
+      "max_gain_dB": 31.6,
+      "max_gain_freq_kHz": 8.72,
+      "zout_peak_ohm": 22.4,
+      "zout_peak_freq_kHz": 8.72,
+      "buck_input_impedance_ohm": 186.2
+    },
+    "no_filter": {
+      "attenuation_dB_at_harmonics": {
+        "1.46 MHz": 0.0,
+        "2.92 MHz": 0.0,
+        "4.38 MHz": -0.0,
+        "7.30 MHz": 0.0,
+        "14.60 MHz": -0.0,
+        "29.20 MHz": -0.0,
+        "73.00 MHz": 0.0
+      },
+      "max_gain_dB": 0.0,
+      "max_gain_freq_kHz": 10612.59,
+      "zout_peak_ohm": 55.834,
+      "zout_peak_freq_kHz": 990.04,
       "buck_input_impedance_ohm": 186.2
     },
     "damped": {
       "attenuation_dB_at_harmonics": {
-        "1.46 MHz": -144.9,
-        "2.92 MHz": -146.5,
-        "4.38 MHz": -144.5,
-        "7.30 MHz": -144.0,
-        "14.60 MHz": -146.0,
-        "29.20 MHz": -160.4,
-        "73.00 MHz": -133.9
+        "1.46 MHz": -149.2,
+        "2.92 MHz": -148.6,
+        "4.38 MHz": -145.5,
+        "7.30 MHz": -144.1,
+        "14.60 MHz": -145.8,
+        "29.20 MHz": -160.6,
+        "73.00 MHz": -141.5
       },
-      "max_gain_dB": 1.36,
-      "max_gain_freq_kHz": 4.32,
-      "zout_peak_ohm": 0.474,
-      "zout_peak_freq_kHz": 5.63,
+      "max_gain_dB": 4.29,
+      "max_gain_freq_kHz": 3.72,
+      "zout_peak_ohm": 0.866,
+      "zout_peak_freq_kHz": 4.17,
       "buck_input_impedance_ohm": 186.2
     },
     "derated": {
       "attenuation_dB_at_harmonics": {
-        "1.46 MHz": -135.8,
-        "2.92 MHz": -153.2,
-        "4.38 MHz": -148.2,
-        "7.30 MHz": -144.7,
-        "14.60 MHz": -145.5,
-        "29.20 MHz": -159.5,
-        "73.00 MHz": -132.8
+        "1.46 MHz": -140.1,
+        "2.92 MHz": -155.3,
+        "4.38 MHz": -149.2,
+        "7.30 MHz": -144.8,
+        "14.60 MHz": -145.2,
+        "29.20 MHz": -159.6,
+        "73.00 MHz": -140.4
       },
-      "max_gain_dB": 10.87,
-      "max_gain_freq_kHz": 14.3,
-      "zout_peak_ohm": 4.719,
-      "zout_peak_freq_kHz": 95.61,
+      "max_gain_dB": 15.05,
+      "max_gain_freq_kHz": 10.12,
+      "zout_peak_ohm": 6.933,
+      "zout_peak_freq_kHz": 10.24,
       "buck_input_impedance_ohm": 186.2
     },
     "derated_damped": {
       "attenuation_dB_at_harmonics": {
-        "1.46 MHz": -135.9,
-        "2.92 MHz": -153.3,
-        "4.38 MHz": -148.5,
-        "7.30 MHz": -145.2,
-        "14.60 MHz": -146.3,
-        "29.20 MHz": -160.5,
-        "73.00 MHz": -133.9
+        "1.46 MHz": -140.2,
+        "2.92 MHz": -155.4,
+        "4.38 MHz": -149.5,
+        "7.30 MHz": -145.3,
+        "14.60 MHz": -146.1,
+        "29.20 MHz": -160.6,
+        "73.00 MHz": -141.5
       },
-      "max_gain_dB": 1.18,
-      "max_gain_freq_kHz": 4.73,
-      "zout_peak_ohm": 0.509,
-      "zout_peak_freq_kHz": 6.69,
+      "max_gain_dB": 3.81,
+      "max_gain_freq_kHz": 4.17,
+      "zout_peak_ohm": 0.915,
+      "zout_peak_freq_kHz": 4.79,
       "buck_input_impedance_ohm": 186.2
     }
   },
   "tran": {
     "base": {
-      "sim_seconds": 3.9,
+      "sim_seconds": 3.7,
       "t_end_ms": 3.0,
-      "hotplug_peak_vbuck_V": 47.42,
-      "hotplug_peak_vfin_V": 47.05,
-      "hotplug_inrush_peak_A": 43.6,
-      "release_vbuck_before_V": 31.954,
-      "release_peak_vbuck_V": 32.075,
-      "release_overshoot_V": 0.121,
+      "hotplug_peak_vbuck_V": 52.72,
+      "hotplug_peak_vfin_V": 52.41,
+      "hotplug_inrush_peak_A": 34.4,
+      "release_vbuck_before_V": 31.966,
+      "release_peak_vbuck_V": 32.114,
+      "release_overshoot_V": 0.148,
       "step_vbuck_before_V": 32.0,
-      "step_min_vbuck_V": 31.879,
-      "step_undershoot_V": 0.122,
-      "ss_vbuck_mean_V": 31.954,
-      "ss_vbuck_ripple_mVpp": 425.7,
-      "ss_vbuck_ripple_20MHz_mVpp": 176.0,
-      "ss_vfin_ripple_mVpp": 104.29,
-      "ss_vfin_ripple_20MHz_mVpp": 11.26,
-      "ss_isup_mean_A": 0.1721,
-      "ss_isup_ripple_mApp": 0.0036,
-      "ss_lf_wander_vbuck_mVpp": 0.4,
+      "step_min_vbuck_V": 31.843,
+      "step_undershoot_V": 0.157,
+      "ss_vbuck_mean_V": 31.96,
+      "ss_vbuck_ripple_mVpp": 423.3,
+      "ss_vbuck_ripple_20MHz_mVpp": 175.9,
+      "ss_vfin_ripple_mVpp": 102.17,
+      "ss_vfin_ripple_20MHz_mVpp": 11.0,
+      "ss_isup_mean_A": 0.1722,
+      "ss_isup_ripple_mApp": 0.0349,
+      "ss_lf_wander_vbuck_mVpp": 2.5,
       "ss_isup_harmonics_A": {
-        "1.46 MHz": 1.939501005227721e-08,
-        "2.92 MHz": 1.730419691041486e-08,
-        "4.38 MHz": 1.971426555510627e-08,
-        "7.30 MHz": 1.4536821332950381e-08
+        "1.46 MHz": 1.1282587458822147e-08,
+        "2.92 MHz": 1.2927982078405478e-08,
+        "4.38 MHz": 1.7738577130743296e-08,
+        "7.30 MHz": 1.6544901741126782e-08
       }
     },
     "damped": {
-      "sim_seconds": 4.6,
+      "sim_seconds": 4.9,
       "t_end_ms": 3.0,
-      "hotplug_peak_vbuck_V": 37.12,
-      "hotplug_peak_vfin_V": 36.73,
-      "hotplug_inrush_peak_A": 50.4,
-      "release_vbuck_before_V": 31.954,
-      "release_peak_vbuck_V": 32.021,
-      "release_overshoot_V": 0.067,
-      "step_vbuck_before_V": 32.0,
-      "step_min_vbuck_V": 31.932,
-      "step_undershoot_V": 0.068,
-      "ss_vbuck_mean_V": 31.954,
-      "ss_vbuck_ripple_mVpp": 374.7,
+      "hotplug_peak_vbuck_V": 41.65,
+      "hotplug_peak_vfin_V": 41.51,
+      "hotplug_inrush_peak_A": 42.7,
+      "release_vbuck_before_V": 31.96,
+      "release_peak_vbuck_V": 32.048,
+      "release_overshoot_V": 0.088,
+      "step_vbuck_before_V": 31.999,
+      "step_min_vbuck_V": 31.912,
+      "step_undershoot_V": 0.087,
+      "ss_vbuck_mean_V": 31.96,
+      "ss_vbuck_ripple_mVpp": 375.8,
       "ss_vbuck_ripple_20MHz_mVpp": 155.7,
-      "ss_vfin_ripple_mVpp": 88.38,
-      "ss_vfin_ripple_20MHz_mVpp": 9.36,
+      "ss_vfin_ripple_mVpp": 92.2,
+      "ss_vfin_ripple_20MHz_mVpp": 9.97,
       "ss_isup_mean_A": 0.1721,
-      "ss_isup_ripple_mApp": 0.0035,
+      "ss_isup_ripple_mApp": 0.0071,
       "ss_lf_wander_vbuck_mVpp": 0.4,
       "ss_isup_harmonics_A": {
-        "1.46 MHz": 1.959636163308036e-08,
-        "2.92 MHz": 1.6532076470636622e-08,
-        "4.38 MHz": 1.7928196320220127e-08,
-        "7.30 MHz": 1.2079450155528806e-08
+        "1.46 MHz": 1.1398882887935279e-08,
+        "2.92 MHz": 1.2856939955003004e-08,
+        "4.38 MHz": 1.753498859065976e-08,
+        "7.30 MHz": 1.5901599308789848e-08
       }
     },
     "derated": {
       "sim_seconds": 3.8,
       "t_end_ms": 3.0,
-      "hotplug_peak_vbuck_V": 52.49,
-      "hotplug_peak_vfin_V": 51.88,
-      "hotplug_inrush_peak_A": 30.9,
+      "hotplug_peak_vbuck_V": 56.4,
+      "hotplug_peak_vfin_V": 56.06,
+      "hotplug_inrush_peak_A": 23.5,
       "release_vbuck_before_V": 31.954,
-      "release_peak_vbuck_V": 32.139,
-      "release_overshoot_V": 0.185,
-      "step_vbuck_before_V": 32.0,
-      "step_min_vbuck_V": 31.815,
-      "step_undershoot_V": 0.185,
-      "ss_vbuck_mean_V": 31.954,
-      "ss_vbuck_ripple_mVpp": 414.7,
-      "ss_vbuck_ripple_20MHz_mVpp": 162.3,
-      "ss_vfin_ripple_mVpp": 102.58,
-      "ss_vfin_ripple_20MHz_mVpp": 11.07,
+      "release_peak_vbuck_V": 32.216,
+      "release_overshoot_V": 0.262,
+      "step_vbuck_before_V": 31.99,
+      "step_min_vbuck_V": 31.758,
+      "step_undershoot_V": 0.232,
+      "ss_vbuck_mean_V": 31.96,
+      "ss_vbuck_ripple_mVpp": 410.4,
+      "ss_vbuck_ripple_20MHz_mVpp": 162.0,
+      "ss_vfin_ripple_mVpp": 104.21,
+      "ss_vfin_ripple_20MHz_mVpp": 11.3,
       "ss_isup_mean_A": 0.1721,
-      "ss_isup_ripple_mApp": 0.0038,
-      "ss_lf_wander_vbuck_mVpp": 0.4,
+      "ss_isup_ripple_mApp": 0.1192,
+      "ss_lf_wander_vbuck_mVpp": 4.1,
       "ss_isup_harmonics_A": {
-        "1.46 MHz": 5.327984701115254e-08,
-        "2.92 MHz": 8.725374011818213e-09,
-        "4.38 MHz": 1.3547104117383856e-08,
-        "7.30 MHz": 1.2993724381810222e-08
+        "1.46 MHz": 3.3275478896846735e-08,
+        "2.92 MHz": 5.009881989331457e-09,
+        "4.38 MHz": 1.1812517680360494e-08,
+        "7.30 MHz": 1.481569538524381e-08
       }
     }
   },
@@ -186,7 +202,7 @@
       "with_cmc_ycap": 44.8
     },
     "4.38 MHz": {
-      "with_cmc": 8.4,
+      "with_cmc": 8.5,
       "with_cmc_ycap": 48.8
     },
     "14.60 MHz": {
@@ -195,7 +211,7 @@
     },
     "29.20 MHz": {
       "with_cmc": 9.1,
-      "with_cmc_ycap": 49.4
+      "with_cmc_ycap": 49.5
     }
   },
   "parts": {
@@ -232,11 +248,11 @@
   },
   "ringing": {
     "with_20ohm": {
-      "zout_peak_above_100MHz_ohm": 26.21,
+      "zout_peak_above_100MHz_ohm": 26.19,
       "peak_freq_MHz": 10000.0
     },
     "lossless": {
-      "zout_peak_above_100MHz_ohm": 260.36,
+      "zout_peak_above_100MHz_ohm": 278.52,
       "peak_freq_MHz": 1737.8
     }
   }

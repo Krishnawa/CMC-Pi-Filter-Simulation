@@ -8,9 +8,10 @@
     {
       "tab": 1,
       "command": ".tran 2n 3m 0 20n",
-      "run_seconds": 3.6,
+      "spice_plot": "tran1",
+      "run_seconds": 3.5,
       "ran": true,
-      "points": 510385,
+      "points": 455709,
       "traces": [
         {
           "signal": "V(VBUCK)-V(GNDF)",
@@ -19,8 +20,8 @@
           "has_data": true,
           "max_abs_diff_vs_scripts": 0.0,
           "max_abs_diff_ripple_averaged": 0.0,
-          "peak_kicad": 47.424,
-          "peak_scripts": 47.424
+          "peak_kicad": 52.719,
+          "peak_scripts": 52.719
         },
         {
           "signal": "V(VFIN)-V(GNDF)",
@@ -29,31 +30,32 @@
           "has_data": true,
           "max_abs_diff_vs_scripts": 0.0,
           "max_abs_diff_ripple_averaged": 0.0,
-          "peak_kicad": 47.053,
-          "peak_scripts": 47.053
+          "peak_kicad": 52.413,
+          "peak_scripts": 52.413
         },
         {
-          "signal": "I(V1)*(-1)",
-          "vector": "user2",
+          "signal": "V(ISUP)",
+          "vector": "V(ISUP)",
           "kept_after_run": true,
           "has_data": true,
           "max_abs_diff_vs_scripts": 0.0,
           "max_abs_diff_ripple_averaged": 0.0,
-          "peak_kicad": 43.642,
-          "peak_scripts": 43.642
+          "peak_kicad": 34.353,
+          "peak_scripts": 34.353
         }
       ]
     },
     {
       "tab": 2,
       "command": ".ac dec 200 100 200Meg",
+      "spice_plot": "ac1",
       "run_seconds": 0.0,
       "ran": true,
       "points": 1261,
       "traces": [
         {
-          "signal": "I(V1) (gain)",
-          "vector": "user3",
+          "signal": "V(ISUP) (gain)",
+          "vector": "V(ISUP)",
           "kept_after_run": true,
           "has_data": true,
           "max_diff_dB_vs_scripts": 0.0
@@ -63,6 +65,7 @@
     {
       "tab": 3,
       "command": ".ac dec 200 100 200Meg",
+      "spice_plot": "ac2",
       "run_seconds": 0.0,
       "ran": true,
       "points": 1261,
@@ -74,6 +77,138 @@
           "has_data": true,
           "max_diff_dB_vs_scripts": 0.0
         }
+      ]
+    },
+    {
+      "tab": 4,
+      "command": "set fftsrc = $curplot\nsetplot new\nlet time = 2.8e-3 + 1e-9 * vector(200000)\nsettype time time\nsetscale time\nlet w = 1 - cos(2 * pi * (time - 2.8e-3) / 200e-6)\nlet p0 = interpolate({$fftsrc}.lisnp) * 0.70711e6\nlet n0 = interpolate({$fftsrc}.lisnn) * 0.70711e6\nlet lisnp = (p0 - mean(p0)) * w\nlet lisnn = (n0 - mean(n0)) * w\nset specwindow=none\nfft V(LISNP) V(LISNN)",
+      "spice_plot": "sp2",
+      "run_seconds": 0.0,
+      "ran": true,
+      "points": 100001,
+      "traces": [
+        {
+          "signal": "V(LISNP)",
+          "vector": "V(LISNP)",
+          "kept_after_run": true,
+          "has_data": true,
+          "harmonics_MHz_kicad_scripts_dBuV": [
+            [
+              1.46,
+              -11.2,
+              -11.2
+            ],
+            [
+              2.92,
+              -7.6,
+              -7.6
+            ],
+            [
+              4.38,
+              -4.4,
+              -4.4
+            ],
+            [
+              5.84,
+              -3.9,
+              -3.9
+            ],
+            [
+              7.3,
+              -4.8,
+              -4.8
+            ],
+            [
+              8.76,
+              -6.6,
+              -6.6
+            ],
+            [
+              10.22,
+              -9.9,
+              -9.9
+            ],
+            [
+              11.68,
+              -16.8,
+              -16.8
+            ],
+            [
+              13.14,
+              -26.5,
+              -26.5
+            ],
+            [
+              14.6,
+              -12.7,
+              -12.7
+            ]
+          ],
+          "max_diff_dB_vs_scripts": 0.0
+        },
+        {
+          "signal": "V(LISNN)",
+          "vector": "V(LISNN)",
+          "kept_after_run": true,
+          "has_data": true,
+          "harmonics_MHz_kicad_scripts_dBuV": [
+            [
+              1.46,
+              -11.2,
+              -11.2
+            ],
+            [
+              2.92,
+              -7.6,
+              -7.6
+            ],
+            [
+              4.38,
+              -4.4,
+              -4.4
+            ],
+            [
+              5.84,
+              -3.9,
+              -3.9
+            ],
+            [
+              7.3,
+              -4.8,
+              -4.8
+            ],
+            [
+              8.76,
+              -6.6,
+              -6.6
+            ],
+            [
+              10.22,
+              -9.9,
+              -9.9
+            ],
+            [
+              11.68,
+              -16.8,
+              -16.8
+            ],
+            [
+              13.14,
+              -26.5,
+              -26.5
+            ],
+            [
+              14.6,
+              -12.7,
+              -12.7
+            ]
+          ],
+          "max_diff_dB_vs_scripts": 0.0
+        }
+      ],
+      "fft_signals_listed": [
+        "V(LISNP)",
+        "V(LISNN)"
       ]
     }
   ]

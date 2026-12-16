@@ -10,7 +10,10 @@ the KiCad flatpak loads:
      (a missing key there makes KiCad drop the whole workbook)
   2. build the netlist like SPICE_CIRCUIT_MODEL: schematic netlist with the
      schematic's own analysis line removed, '.save all' added, the tab's
-     command appended
+     command appended.  KiCad treats each schematic text item as ONE directive
+     and removes it only if the whole item starts with an analysis line, so an
+     analysis line inside e.g. a '.param' text item is sent with every tab
+     (that made the AC tabs run the transient too, and plot nothing)
   3. send KiCad's ngspice settings ("set ngbehavior=ltpsa" for model_mode 4)
   4. run, then define the user signals with "let userN = ..." after quoting net
      names exactly like quoteNetNames()
@@ -18,6 +21,8 @@ the KiCad flatpak loads:
      KiCad keeps (name + Y-axis type must match a known signal) and fetch their
      data with ngGet_Vec_Info(name) (magnitude for complex = GetGainVector)
   6. compare with sim/results/{tran_base,ac_base}.npz from run_sims.py
+  FFT tabs run, like SIMULATOR_FRAME::StartSimulation(), on the plot of the
+  first TRAN tab: 'setplot tranN', then each line of the tab's command.
 
     flatpak run --command=python org.kicad.KiCad sim/kicad_sim_check.py [tab numbers]
 """
@@ -59,8 +64,20 @@ SIMCMD = (".AC", ".DC", ".TRAN", ".OP", ".DISTO", ".NOISE", ".PZ", ".SENS", ".TF
 def is_sim(line):
     u = line.upper()
     return any(u == c or u.startswith(c + " ") for c in SIMCMD)
-sch_cmd = next(l for l in cir if is_sim(l))
-body = [l for l in cir if not is_sim(l) and l.strip().lower() != ".end"]
+# schematic text items that are sent to SPICE, as KiCad groups them
+sch_txt = open(os.path.join(PROJ, "input_filter.kicad_sch")).read()
+blocks = []
+for m in re.finditer(r'\(text "((?:[^"\\]|\\.)*)"\s*\(exclude_from_sim (yes|no)\)', sch_txt):
+    if m.group(2) == "no":
+        blocks.append(m.group(1).replace('\\n', '\n').replace('\\"', '"').strip())
+standalone = {b for b in blocks if is_sim(b.splitlines()[0]) and len(b.splitlines()) == 1}
+hidden = [l for b in blocks if len(b.splitlines()) > 1 for l in b.splitlines()[1:] if is_sim(l)]
+hidden += [b.splitlines()[0] for b in blocks if len(b.splitlines()) > 1 and is_sim(b.splitlines()[0])]
+if hidden:
+    problems.append("analysis line(s) not in a text item of their own, so KiCad sends them with "
+                    "every tab: " + ", ".join(hidden))
+sch_cmd = next((l for l in cir if l.strip() in standalone), "")
+body = [l for l in cir if not (is_sim(l) and l.strip() in standalone) and l.strip().lower() != ".end"]
 nets = set()
 for l in body:
     if l and l[0].upper() in "RCLVIBX" and not l.startswith("."):
@@ -124,29 +141,59 @@ if sel and os.path.exists(out_path):
     old = json.load(open(out_path))
     report["tabs"] = [t for t in old.get("tabs", []) if t["tab"] not in sel]
 
+def tab_kind(cmd):
+    return "fft" if ("\nfft" in cmd.lower() or cmd.lower().startswith("fft")) else cmd.split()[0][1:].lower()
+
+def sim_command(tab):
+    return "".join(c.strip() for c in tab["commands"] if not c.startswith((".kicad", ".save", ".probe")))
+
+kinds = [tab_kind(sim_command(t)) for t in js["tabs"]]
+if any(sel and n in sel and k == "fft" for n, k in enumerate(kinds, 1)) and "tran" in kinds:
+    sel.add(kinds.index("tran") + 1)          # an FFT tab needs the TRAN tab's result
+tran_plot = None
+
 for n, tab in enumerate(js["tabs"], start=1):
     if sel and n not in sel:
         continue
     cmds = tab["commands"]
-    sim_cmd = "".join(c.strip() for c in cmds if not c.startswith((".kicad", ".save", ".probe")))
+    sim_cmd = sim_command(tab)
     save_all = ".save all" in cmds
-    kind = sim_cmd.split()[0][1:].lower()
-    net = body + ([".save all"] if save_all else []) + [sim_cmd, ".end"]
+    kind = tab_kind(sim_cmd)
     t0 = time.time()
-    ng.load("\n".join(net))
-    ng.run()
+    if kind == "fft":
+        if tran_plot is None:
+            raise SystemExit("FFT tab needs a TRAN tab run first")
+        ng.cmd(f"setplot {tran_plot}")
+        for line in sim_cmd.split("\n"):
+            ng.cmd(line)
+    else:
+        net = body + ([".save all"] if save_all else []) + [sim_cmd, ".end"]
+        ng.load("\n".join(net), keep_plots=True)
+        ng.run()
     secs = round(time.time() - t0, 1)
-    for i, u in enumerate(user):
-        ng.cmd(f"let user{i} = {quote_net_names(u)}")
+    plot = ng.cur_plot()
+    if kind == "tran" and tran_plot is None:
+        tran_plot = plot
+    if kind != "fft":
+        for i, u in enumerate(user):
+            ng.cmd(f"let user{i} = {quote_net_names(u)}")
     x = ng.vec("time" if kind == "tran" else "frequency")
     known = {f"V({nn})": SPT_V for nn in netnames} if save_all else {}
-    res = {"tab": n, "command": sim_cmd, "run_seconds": secs, "ran": x is not None and len(x) > 1,
+    res = {"tab": n, "command": sim_cmd, "spice_plot": plot, "run_seconds": secs,
+           "ran": x is not None and len(x) > 1,
            "points": 0 if x is None else int(len(x)), "traces": []}
     data = {"x": x.real if x is not None else np.array([])}
     for tr in tab.get("traces", []):
         vec, ty = vector_name(tr["signal"])
         saved_ty = tr["trace_type"] & YMASK
-        if vec.startswith("user"):
+        if kind == "fft":
+            tok = sim_cmd.split()         # rebuildSignalsGrid(): every word after 'fft'
+            fft_sigs = tok[[t.lower() for t in tok].index("fft") + 1:] if "fft" in [t.lower() for t in tok] else []
+            res["fft_signals_listed"] = fft_sigs
+            # post-run: a trace survives only if it is a circuit signal (V(net) with
+            # '.save all') or a user signal - a listed FFT word alone is not enough
+            kept = vec in fft_sigs and known.get(vec) is not None and ty == saved_ty
+        elif vec.startswith("user"):
             if kind == "ac":
                 kept = (ty & ~(SPT_GAIN | SPT_PHASE)) | (saved_ty & (SPT_GAIN | SPT_PHASE)) == saved_ty
             else:
@@ -163,7 +210,7 @@ for n, tab in enumerate(js["tabs"], start=1):
     # ---- 6. compare with run_sims.py
     if kind == "tran":
         r = ref["tran"]; tg = r["t"]; xs = x.real
-        for sig, key in (("V(VBUCK)-V(GNDF)", "vbuck"), ("V(VFIN)-V(GNDF)", "vfin"), ("I(V1)*(-1)", "isup")):
+        for sig, key in (("V(VBUCK)-V(GNDF)", "vbuck"), ("V(VFIN)-V(GNDF)", "vfin"), ("V(ISUP)", "isup")):
             if sig in data:
                 k = np.interp(tg, xs, data[sig])
                 d = np.abs(k - r[key])
@@ -171,14 +218,36 @@ for n, tab in enumerate(js["tabs"], start=1):
                 c["max_abs_diff_vs_scripts"] = float(f"{d.max():.3g}")
                 c["max_abs_diff_ripple_averaged"] = float(f"{np.abs(np.convolve(k - r[key], np.ones(34) / 34, 'valid')).max():.3g}")
                 c["peak_kicad"] = round(float(k.max()), 3); c["peak_scripts"] = round(float(r[key].max()), 3)
+    elif kind == "fft":
+        # scripts: Hann FFT of the same transient's AN port voltage (sim/results/tran_base_ss.npz)
+        ss = np.load(os.path.join(RES, "tran_base_ss.npz")); ts = ss["t"]
+        fr = x.real
+        for c in res["traces"]:
+            sig = c["signal"]; key = sig[2:-1].lower()            # V(LISNP) -> lisnp
+            if sig not in data or key not in ss:
+                continue
+            w = np.hanning(len(ts)); sp = 2 * np.abs(np.fft.rfft((ss[key] - ss[key].mean()) * w)) / w.sum()
+            fs = np.fft.rfftfreq(len(ts), ts[1] - ts[0])
+            m = 20 * np.log10(np.abs(data[sig]) + 1e-30)
+            rows = []
+            for h in range(1, 11):
+                f0 = h / 684.93e-9
+                j = (fr > f0 * 0.995) & (fr < f0 * 1.005); js = (fs > f0 * 0.995) & (fs < f0 * 1.005)
+                rows.append([round(f0 / 1e6, 2), round(float(m[j].max()), 1),
+                             round(float(20 * np.log10(sp[js].max() / np.sqrt(2) / 1e-6)), 1)])
+            c["harmonics_MHz_kicad_scripts_dBuV"] = rows
+            c["max_diff_dB_vs_scripts"] = float(f"{max(abs(a - b) for _, a, b in rows):.2g}")
     else:
         r = ref["ac"]
-        for sig, key in (("I(V1) (gain)", "isup"), ("V(VBUCK)-V(GNDF) (gain)", "zout")):
+        for sig, key in (("V(ISUP) (gain)", "isup"), ("V(VBUCK)-V(GNDF) (gain)", "zout")):
             if sig in data:
                 kd = 20 * np.log10(np.interp(r["f"], x.real, data[sig]))
                 sd = 20 * np.log10(np.abs(r[key]))
                 c = next(e for e in res["traces"] if e["signal"] == sig)
                 c["max_diff_dB_vs_scripts"] = float(f"{np.max(np.abs(kd - sd)):.3g}")
+    if kind == "fft":          # keep the file small: 150 kHz - 30 MHz only
+        band = (data["x"] >= 100e3) & (data["x"] <= 40e6)
+        data = {k: v[band] for k, v in data.items()}
     np.savez(os.path.join(RES, f"kicad_tab{n}.npz"), **{k.replace(" ", "_"): v for k, v in data.items()})
     report["tabs"].append(res)
     report["tabs"].sort(key=lambda t: t["tab"])

@@ -96,6 +96,18 @@ L   1 a 0.5u
 R   a 2 21m
 .ends CABLE_1M_COND
 
+* ---------------------------------------------------------------------
+* CISPR 25 test harness, ONE conductor (LCAB1 = + wire, LCAB2 = return)
+*   CISPR 25 voltage method: 200 mm harness between artificial network (AN)
+*   and DUT, 50 mm above the ground plane.  0.82 mm^2 copper:
+*   R = 0.2 m x 21 mohm/m = 4.2 mohm.  Wire over ground plane, h = 50 mm,
+*   r = 0.5 mm: L = 0.2 uH/m x ln(2h/r) = 1.06 uH/m -> 0.21 uH for 200 mm.
+* ---------------------------------------------------------------------
+.subckt HARNESS_200MM 1 2
+L   1 a 0.21u
+R   a 2 4.2m
+.ends HARNESS_200MM
+
 * =====================================================================
 * IDEAL (parasitic-free) versions - used ONLY by sim/run_sims.py to show
 * what the parasitics above change.  Not referenced by the schematic.

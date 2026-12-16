@@ -1,0 +1,247 @@
+{
+ "standard": "CISPR 25 Ed.5 voltage method, Class 5 (limits via baltic-lab.com, verify)",
+ "margins_vs_average_limit": {
+  "0.15-0.3 MHz": {
+   "avg_limit_dBuV": 50,
+   "note": "no switching harmonic in this band"
+  },
+  "0.53-1.8 MHz": {
+   "avg_limit_dBuV": 34,
+   "worst_dm_dBuV": -10.9,
+   "worst_cm_per_1pF_dBuV": 58.0,
+   "worst_cm_per_1pF_with_ycaps_dBuV": 13.4,
+   "margin_dm_dB": 44.9,
+   "max_stray_C_pF_cmc_only": 0.063,
+   "max_stray_C_pF_with_ycaps": 11.0,
+   "no_filter_dBuV": 138.2
+  },
+  "5.9-6.2 MHz": {
+   "avg_limit_dBuV": 33,
+   "note": "no switching harmonic in this band"
+  },
+  "26-28 MHz": {
+   "avg_limit_dBuV": 24,
+   "worst_dm_dBuV": -42.1,
+   "worst_cm_per_1pF_dBuV": 64.0,
+   "worst_cm_per_1pF_with_ycaps_dBuV": 15.1,
+   "margin_dm_dB": 66.1,
+   "max_stray_C_pF_cmc_only": 0.01,
+   "max_stray_C_pF_with_ycaps": 2.8,
+   "no_filter_dBuV": 119.2
+  },
+  "30-68 MHz": {
+   "avg_limit_dBuV": 24,
+   "worst_dm_dBuV": -21.0,
+   "worst_cm_per_1pF_dBuV": 69.5,
+   "worst_cm_per_1pF_with_ycaps_dBuV": 20.5,
+   "margin_dm_dB": 45.0,
+   "max_stray_C_pF_cmc_only": 0.0053,
+   "max_stray_C_pF_with_ycaps": 1.5,
+   "no_filter_dBuV": 123.4
+  },
+  "68-108 MHz": {
+   "avg_limit_dBuV": 18,
+   "worst_dm_dBuV": -2.3,
+   "worst_cm_per_1pF_dBuV": 68.0,
+   "worst_cm_per_1pF_with_ycaps_dBuV": 18.9,
+   "margin_dm_dB": 20.3,
+   "max_stray_C_pF_cmc_only": 0.0032,
+   "max_stray_C_pF_with_ycaps": 0.9,
+   "no_filter_dBuV": 115.1
+  }
+ },
+ "harmonics_dm_lisnp_dBuV": [
+  [
+   1.46,
+   -10.9
+  ],
+  [
+   2.92,
+   -8.6
+  ],
+  [
+   4.38,
+   -5.8
+  ],
+  [
+   5.84,
+   -5.9
+  ],
+  [
+   7.3,
+   -7.4
+  ],
+  [
+   8.76,
+   -10.3
+  ],
+  [
+   10.22,
+   -14.8
+  ],
+  [
+   11.68,
+   -23.3
+  ],
+  [
+   13.14,
+   -33.1
+  ],
+  [
+   14.6,
+   -21.5
+  ],
+  [
+   16.06,
+   -18.7
+  ],
+  [
+   17.52,
+   -18.3
+  ],
+  [
+   18.98,
+   -19.3
+  ],
+  [
+   20.44,
+   -21.7
+  ],
+  [
+   21.9,
+   -25.7
+  ],
+  [
+   23.36,
+   -32.0
+  ],
+  [
+   24.82,
+   -44.9
+  ],
+  [
+   26.28,
+   -47.1
+  ],
+  [
+   27.74,
+   -42.1
+  ],
+  [
+   29.2,
+   -37.4
+  ]
+ ],
+ "harmonics_cm_per_1pF_dBuV": [
+  [
+   1.46,
+   58.0
+  ],
+  [
+   2.92,
+   65.4
+  ],
+  [
+   4.38,
+   68.3
+  ],
+  [
+   5.84,
+   69.5
+  ],
+  [
+   7.3,
+   69.5
+  ],
+  [
+   8.76,
+   68.1
+  ],
+  [
+   10.22,
+   65.0
+  ],
+  [
+   11.68,
+   58.0
+  ],
+  [
+   13.14,
+   49.6
+  ],
+  [
+   14.6,
+   62.7
+  ],
+  [
+   16.06,
+   67.0
+  ],
+  [
+   17.52,
+   69.0
+  ],
+  [
+   18.98,
+   69.7
+  ],
+  [
+   20.44,
+   69.2
+  ],
+  [
+   21.9,
+   67.4
+  ],
+  [
+   23.36,
+   63.6
+  ],
+  [
+   24.82,
+   53.8
+  ],
+  [
+   26.28,
+   55.5
+  ],
+  [
+   27.74,
+   64.0
+  ],
+  [
+   29.2,
+   67.5
+  ]
+ ],
+ "max_stray_C_pF_cmc_only": 0.0032,
+ "max_stray_C_pF_with_ycaps": 0.9,
+ "fft_vs_ac_dBuV_first5": [
+  [
+   1.46,
+   -11.2,
+   -10.9
+  ],
+  [
+   2.92,
+   -7.6,
+   -8.6
+  ],
+  [
+   4.38,
+   -4.4,
+   -5.8
+  ],
+  [
+   5.84,
+   -3.9,
+   -5.9
+  ],
+  [
+   7.3,
+   -4.8,
+   -7.4
+  ]
+ ],
+ "buck_current_harmonic_1_dBuA": 110.5
+}
